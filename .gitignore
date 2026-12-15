@@ -1,0 +1,4 @@
+node_modules
+dist
+*.vsix
+packages/extension/media/mermaid.min.js

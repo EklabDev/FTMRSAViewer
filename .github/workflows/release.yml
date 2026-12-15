@@ -1,0 +1,31 @@
+name: Release
+on: { push: { tags: ['v*'] } }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release   # configure required reviewers for manual approval
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - name: Verify tag matches version
+        run: |
+          V=$(node -p "require('./packages/extension/package.json').version")
+          TAG=${GITHUB_REF_NAME#v}
+          [ "${TAG%%-*}" = "$V" ] || { echo "Tag $TAG != package version $V"; exit 1; }
+      - run: npm test
+      - run: npm run package
+      - name: Publish to VS Code Marketplace (EKLABDEV)
+        working-directory: packages/extension
+        env: { VSCE_PAT: ${{ secrets.VSCE_PAT }} }
+        run: |
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then npx vsce publish --no-dependencies --pre-release; else npx vsce publish --no-dependencies; fi
+      - name: Publish to Open VSX (optional)
+        if: ${{ env.OVSX_PAT != '' }}
+        working-directory: packages/extension
+        env: { OVSX_PAT: ${{ secrets.OVSX_PAT }} }
+        run: npx ovsx publish *.vsix -p "$OVSX_PAT"
+      - uses: softprops/action-gh-release@v2
+        with: { files: packages/extension/*.vsix, prerelease: "${{ contains(github.ref_name, '-') }}" }

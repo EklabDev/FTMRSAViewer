@@ -1,0 +1,10 @@
+{
+  "name": "@eklabdev/ftm-fsm-core",
+  "version": "0.1.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": { "ftm-fsm": "dist/cli.js" },
+  "scripts": { "build": "tsc -p .", "test": "vitest run" },
+  "dependencies": { "fast-xml-parser": "^4.5.0" },
+  "devDependencies": { "typescript": "^5.6.0", "vitest": "^2.1.0", "@types/node": "^20.0.0" }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "ftm-rsa-viewer",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @eklabdev/ftm-fsm-core && npm run build -w ftm-rsa-viewer-ext",
+    "test": "npm test -w @eklabdev/ftm-fsm-core",
+    "package": "npm run build && npm run package -w ftm-rsa-viewer-ext",
+    "package:vsix": "npm run build && npm run package -w ftm-rsa-viewer-ext",
+    "clean": "rm -rf packages/*/dist packages/extension/*.vsix"
+  }
+}

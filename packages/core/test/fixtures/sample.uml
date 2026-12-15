@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xmi:XMI xmi:version="2.1" xmlns:xmi="http://schema.omg.org/spec/XMI/2.1" xmlns:uml="http://www.eclipse.org/uml2/3.0.0/UML" xmlns:ftm="http://example/ftm">
+  <uml:Model xmi:id="m1" name="PaymentModel">
+    <packagedElement xmi:type="uml:StateMachine" xmi:id="sm1" name="PaymentLifecycle">
+      <region xmi:id="r1" name="Main">
+        <subvertex xmi:type="uml:Pseudostate" xmi:id="i1" name="Initial"/>
+        <subvertex xmi:type="uml:State" xmi:id="s1" name="Received"><entry xmi:type="uml:OpaqueBehavior" xmi:id="e1" name="validate"><body>validatePayment()</body></entry></subvertex>
+        <subvertex xmi:type="uml:State" xmi:id="s2" name="Validated"/>
+        <subvertex xmi:type="uml:State" xmi:id="s3" name="Processing">
+          <region xmi:id="r2" name="Sub">
+            <subvertex xmi:type="uml:Pseudostate" xmi:id="i2" name="Init2"/>
+            <subvertex xmi:type="uml:State" xmi:id="s5" name="Clearing"/>
+            <transition xmi:id="t6" source="i2" target="s5"/>
+          </region>
+        </subvertex>
+        <subvertex xmi:type="uml:State" xmi:id="s4" name="Rejected"/>
+        <subvertex xmi:type="uml:State" xmi:id="s9" name="Orphan"/>
+        <subvertex xmi:type="uml:FinalState" xmi:id="f1" name="Done"/>
+        <transition xmi:id="t1" source="i1" target="s1"/>
+        <transition xmi:id="t2" source="s1" target="s2"><trigger xmi:id="tr1" name="ValidationOK"/></transition>
+        <transition xmi:id="t3" source="s1" target="s4"><trigger xmi:id="tr2" name="ValidationFailed"/></transition>
+        <transition xmi:id="t4" source="s2" target="s3"><trigger xmi:id="tr3" name="Release"/><ownedRule xmi:id="g1"><specification xmi:type="uml:OpaqueExpression" xmi:id="g1s" body="amount &lt; 1000000"/></ownedRule></transition>
+        <transition xmi:id="t5" source="s3" target="f1"><trigger xmi:id="tr4" name="Settled"/></transition>
+      </region>
+    </packagedElement>
+  </uml:Model>
+  <ftm:Action xmi:id="a1" base_State="s2"/>
+</xmi:XMI>

@@ -1,0 +1,31 @@
+{
+  "name": "ftm-rsa-viewer-ext",
+  "displayName": "FTM RSA State Machine Viewer",
+  "description": "Visualize and review IBM Financial Transaction Manager RSA state machines (UML/XMI) for architects, developers, business and AI.",
+  "version": "0.1.0",
+  "publisher": "EKLABDEV",
+  "license": "MIT",
+  "private": false,
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Visualization", "Other"],
+  "keywords": ["IBM FTM", "RSA", "state machine", "UML", "XMI", "FSM"],
+  "repository": { "type": "git", "url": "https://github.com/EKLABDEV/FTMRSAViewer" },
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      { "command": "ftmFsm.open", "title": "FTM FSM: Open Diagram" },
+      { "command": "ftmFsm.copyForAi", "title": "FTM FSM: Copy Model for AI (Markdown)" },
+      { "command": "ftmFsm.exportMermaid", "title": "FTM FSM: Export Mermaid" },
+      { "command": "ftmFsm.check", "title": "FTM FSM: Run Model Checks" }
+    ],
+    "menus": { "explorer/context": [{ "command": "ftmFsm.open", "when": "resourceExtname =~ /\\.(emx|uml|xmi)$/", "group": "navigation" }] }
+  },
+  "scripts": {
+    "prepare-media": "node -e \"require('fs').copyFileSync(require.resolve('mermaid/dist/mermaid.min.js'),'media/mermaid.min.js')\"",
+    "build": "npm run prepare-media && esbuild src/extension.ts --bundle --platform=node --external:vscode --outfile=dist/extension.js --sourcemap",
+    "package": "npm run build && vsce package --no-dependencies",
+    "publish:vsce": "vsce publish --no-dependencies"
+  },
+  "devDependencies": { "@eklabdev/ftm-fsm-core": "0.1.0", "@types/vscode": "^1.90.0", "@vscode/vsce": "^3.2.0", "esbuild": "^0.24.0", "mermaid": "^11.4.0", "typescript": "^5.6.0", "@types/node": "^20.0.0" }
+}
