@@ -51,7 +51,9 @@ export function parseRsaXmi(xml: string, source = 'model'): FsmModel {
     const g = arr<any>(t.ownedRule)[0] ?? t.guard;
     if (!g) return undefined;
     const spec = g.specification ?? arr<any>(g.ownedRule)[0];
-    return spec?.['@_body'] ?? spec?.body ?? g['@_body'] ?? g['@_name'];
+    const b = arr<any>(spec?.body)[0];
+    const txt = typeof b === 'object' ? b?.['#text'] : b;
+    return spec?.['@_body'] ?? txt ?? g['@_body'] ?? g['@_name'];
   };
 
   const parseRegion = (r: any): Region => {

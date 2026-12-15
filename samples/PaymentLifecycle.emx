@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic sample modelled on RSA/UML2 .emx structure. Not real FTM content. -->
+<xmi:XMI xmi:version="2.1" xmlns:xmi="http://schema.omg.org/spec/XMI/2.1" xmlns:uml="http://www.eclipse.org/uml2/3.0.0/UML" xmlns:Ftm="http:///schemas/Ftm/1">
+  <uml:Model xmi:id="_model" name="FtmPaymentModel">
+    <packagedElement xmi:type="uml:Package" xmi:id="_pkg" name="payments">
+      <packagedElement xmi:type="uml:SignalEvent" xmi:id="_ev1" name="PaymentReceived"/>
+      <packagedElement xmi:type="uml:StateMachine" xmi:id="_sm" name="PaymentStateMachine">
+        <ownedComment xmi:id="_c0" body="Main lifecycle of an outbound credit transfer."/>
+        <region xmi:id="_r0" name="Region1">
+          <subvertex xmi:type="uml:Pseudostate" xmi:id="_init" name="Initial1"/>
+          <subvertex xmi:type="uml:State" xmi:id="_received" name="Received">
+            <ownedComment xmi:id="_c1" body="Payment arrived from channel."/>
+            <entry xmi:type="uml:OpaqueBehavior" xmi:id="_b1" name="logReceipt"><language>Java</language><body>audit.log("RECEIVED")</body></entry>
+          </subvertex>
+          <subvertex xmi:type="uml:State" xmi:id="_validating" name="Validating">
+            <doActivity xmi:type="uml:OpaqueBehavior" xmi:id="_b2" name="runSchemaChecks"><body>validateSchema()</body></doActivity>
+          </subvertex>
+          <subvertex xmi:type="uml:Pseudostate" xmi:id="_choice" name="ValidationResult" kind="choice"/>
+          <subvertex xmi:type="uml:State" xmi:id="_screening" name="SanctionsScreening">
+            <region xmi:id="_r1" name="ScreeningRegion">
+              <subvertex xmi:type="uml:Pseudostate" xmi:id="_sinit" name="ScreenInit"/>
+              <subvertex xmi:type="uml:State" xmi:id="_checking" name="Checking"/>
+              <subvertex xmi:type="uml:State" xmi:id="_review" name="ManualReview"/>
+              <subvertex xmi:type="uml:FinalState" xmi:id="_sfinal" name="ScreenDone"/>
+              <transition xmi:id="_st1" source="_sinit" target="_checking"/>
+              <transition xmi:id="_st2" source="_checking" target="_review"><trigger xmi:id="_stg1" name="PotentialMatch"/></transition>
+              <transition xmi:id="_st3" source="_checking" target="_sfinal"><trigger xmi:id="_stg2" name="Clear"/></transition>
+              <transition xmi:id="_st4" source="_review" target="_sfinal"><trigger xmi:id="_stg3" name="Approved"/></transition>
+            </region>
+          </subvertex>
+          <subvertex xmi:type="uml:State" xmi:id="_sent" name="SentToClearing">
+            <entry xmi:type="uml:OpaqueBehavior" xmi:id="_b3" name="sendIso20022"><language>Java</language><body>iib.send("pacs.008")</body></entry>
+            <exit xmi:type="uml:OpaqueBehavior" xmi:id="_b4" name="stamp"><body>setSentTime()</body></exit>
+          </subvertex>
+          <subvertex xmi:type="uml:State" xmi:id="_rejected" name="Rejected"/>
+          <subvertex xmi:type="uml:State" xmi:id="_settled" name="Settled"/>
+          <subvertex xmi:type="uml:FinalState" xmi:id="_final" name="End"/>
+
+          <transition xmi:id="_t1" source="_init" target="_received"/>
+          <transition xmi:id="_t2" source="_received" target="_validating"><trigger xmi:id="_tg1" name="PaymentReceived" event="_ev1"/></transition>
+          <transition xmi:id="_t3" source="_validating" target="_choice"><trigger xmi:id="_tg2" name="ValidationComplete"/></transition>
+          <transition xmi:id="_t4" source="_choice" target="_screening">
+            <ownedRule xmi:id="_g1"><specification xmi:type="uml:OpaqueExpression" xmi:id="_g1s"><language>Java</language><body>msg.isValid()</body></specification></ownedRule>
+          </transition>
+          <transition xmi:id="_t5" source="_choice" target="_rejected">
+            <ownedRule xmi:id="_g2"><specification xmi:type="uml:OpaqueExpression" xmi:id="_g2s"><body>else</body></specification></ownedRule>
+            <effect xmi:type="uml:OpaqueBehavior" xmi:id="_b5" name="notify"><body>notifyChannel("NACK")</body></effect>
+          </transition>
+          <transition xmi:id="_t6" source="_screening" target="_sent"><trigger xmi:id="_tg3" name="ScreeningPassed"/></transition>
+          <transition xmi:id="_t7" source="_sent" target="_settled"><trigger xmi:id="_tg4" name="ClearingConfirmed"/></transition>
+          <transition xmi:id="_t8" source="_sent" target="_rejected"><trigger xmi:id="_tg5" name="ClearingRejected"/></transition>
+          <transition xmi:id="_t9" source="_settled" target="_final"/>
+          <transition xmi:id="_t10" source="_rejected" target="_final"/>
+        </region>
+      </packagedElement>
+    </packagedElement>
+  </uml:Model>
+  <Ftm:FtmAction xmi:id="_s1" base_State="_validating"/>
+  <Ftm:FtmAction xmi:id="_s2" base_State="_sent"/>
+  <Ftm:Timeout xmi:id="_s3" base_Transition="_t8"/>
+</xmi:XMI>

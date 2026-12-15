@@ -7,8 +7,9 @@
   "scripts": {
     "build": "npm run build -w @eklabdev/ftm-fsm-core && npm run build -w ftm-rsa-viewer-ext",
     "test": "npm test -w @eklabdev/ftm-fsm-core",
-    "package": "npm run build && npm run package -w ftm-rsa-viewer-ext",
-    "package:vsix": "npm run build && npm run package -w ftm-rsa-viewer-ext",
-    "clean": "rm -rf packages/*/dist packages/extension/*.vsix"
+    "package": "npm run build -w @eklabdev/ftm-fsm-core && npm run package -w ftm-rsa-viewer-ext",
+    "package:vsix": "npm run package",
+    "clean": "rm -rf packages/*/dist packages/extension/*.vsix",
+    "install:local": "npm run package && code --install-extension \"$(ls -t packages/extension/*.vsix | head -1)\" --force"
   }
 }
